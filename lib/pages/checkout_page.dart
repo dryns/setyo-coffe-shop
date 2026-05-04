@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../models/product.dart';
+
+class CheckoutPage extends StatefulWidget {
+  final List<Product> cart;
+  final VoidCallback onCheckoutSuccess;
+
+  const CheckoutPage({
+    super.key,
+    required this.cart,
+    required this.onCheckoutSuccess,
+  });
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _addressController = TextEditingController();
+  final _noteController = TextEditingController();
+
+  static const String _bankInfo = 'BCA - 1234567890 a.n Setyo Coffee Shop';
+
+  int get totalPrice {
+    return widget.cart.fold(0, (total, product) => total + product.price);
+  }
+
+  Map<int, _CheckoutEntry> get groupedCart {
+    final Map<int, _CheckoutEntry> items = {};
+
+    for (final product in widget.cart) {
+      final current = items[product.id];
+      items[product.id] = _CheckoutEntry(
+        product: product,
+        quantity: (current?.quantity ?? 0) + 1,
+      );
+    }
+
+    return items;
+  }
+
+  Future<void> _checkout() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final orderLines = groupedCart.values
+        .map((item) => '• ${item.product.name} (${item.quantity})')
+        .join('\n');
+
+    final message =
+        '''
+PESANAN BARU - SETYO COFFEE SHOP
+Nama: ${_nameController.text.trim()}
+Alamat: ${_addressController.text.trim()}
+Pesan: ${_noteController.text.trim().isEmpty ? '-' : _noteController.text.trim()}
+----------------
+Pesanan:
+$orderLines
+----------------
+Total: Rp $totalPrice
+----------------
+Transfer ke:
+$_bankInfo
+''';
+
+    final encodedMessage = Uri.encodeComponent(message);
+    final url = Uri.parse('https://wa.me/6285601224250?text=$encodedMessage');
+
+    final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+
+    if (!mounted) return;
+
+    if (opened) {
+      widget.onCheckoutSuccess();
+      Navigator.popUntil(context, (route) => route.isFirst);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tidak dapat membuka WhatsApp')),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _addressController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF8E1),
+      appBar: AppBar(title: const Text('Checkout')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Nama Pembeli',
+                  prefixIcon: Icon(Icons.person),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Nama pembeli wajib diisi';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _addressController,
+                decoration: const InputDecoration(
+                  labelText: 'Alamat',
+                  prefixIcon: Icon(Icons.home),
+                ),
+                maxLines: 2,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Alamat wajib diisi';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _noteController,
+                decoration: const InputDecoration(
+                  labelText: 'Pesan / Catatan',
+                  prefixIcon: Icon(Icons.notes),
+                ),
+                maxLines: 2,
+              ),
+              const SizedBox(height: 24),
+              Card(
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Ringkasan Pesanan',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...groupedCart.values.map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${item.product.name} (${item.quantity})',
+                                ),
+                              ),
+                              Text('Rp ${item.product.price * item.quantity}'),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Divider(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            'Rp $totalPrice',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF4E342E),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(_bankInfo),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: _checkout,
+                icon: const Icon(Icons.chat),
+                label: const Text('Checkout via WhatsApp'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckoutEntry {
+  final Product product;
+  final int quantity;
+
+  const _CheckoutEntry({required this.product, required this.quantity});
+}
