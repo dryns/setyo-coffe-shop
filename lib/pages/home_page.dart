@@ -112,7 +112,7 @@ class _PromoTickerState extends State<_PromoTicker>
   @override
   Widget build(BuildContext context) {
     const promo =
-        'PROMO UTS: Beli 2 kopi gratis senyum barista | Diskon 10% untuk Transfer BCA | Setyo Coffee Shop';
+        'Setyo: Setia menemani setiap prosesmu. | Diskon 5% untuk Transfer BCA | Satu tegukan, selamanya setia.  | Rasa yang tak pernah berkhianat.  | Bukan sekadar kedai, tapi ruang untuk kembali menjadi diri sendiri. |Setyo Coffee Shop';
 
     return Container(
       height: 38,
