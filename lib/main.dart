@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'pages/home_page.dart';
+import 'pages/main_nav_page.dart';
 
 void main() {
   runApp(const SetyoCoffeeApp());
@@ -56,7 +56,7 @@ class SetyoCoffeeApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const HomePage(),
+      home: const MainNavPage(),
     );
   }
 }

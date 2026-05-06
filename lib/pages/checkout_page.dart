@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../models/order.dart';
 import '../models/product.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<Product> cart;
-  final VoidCallback onCheckoutSuccess;
+  final ValueChanged<Order> onCheckoutSuccess;
 
   const CheckoutPage({
     super.key,
@@ -22,14 +23,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _noteController = TextEditingController();
+  String _paymentMethod = 'Transfer BCA';
 
   static const String _bankInfo = 'BCA - 1234567890 a.n Setyo Coffee Shop';
+  static const String _qrisInfo = 'Scan barcode QRIS Setyo Coffee Shop';
+  static const List<String> _paymentMethods = [
+    'Transfer BCA',
+    'QRIS',
+    'COD / Bayar di Tempat',
+  ];
 
   int get totalPrice {
     return widget.cart.fold(0, (total, product) => total + product.price);
   }
 
-  Map<int, _CheckoutEntry> get groupedCart {
+  Map<int, _CheckoutEntry> get _groupedCart {
     final Map<int, _CheckoutEntry> items = {};
 
     for (final product in widget.cart) {
@@ -48,9 +56,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
       return;
     }
 
-    final orderLines = groupedCart.values
+    final orderItems = _groupedCart.values
+        .map(
+          (item) => OrderItem(product: item.product, quantity: item.quantity),
+        )
+        .toList();
+
+    final orderLines = orderItems
         .map((item) => '• ${item.product.name} (${item.quantity})')
         .join('\n');
+
+    final paymentInfo = switch (_paymentMethod) {
+      'Transfer BCA' => _bankInfo,
+      'QRIS' => _qrisInfo,
+      _ => 'COD / Bayar di tempat saat pesanan diterima',
+    };
 
     final message =
         '''
@@ -58,14 +78,15 @@ PESANAN BARU - SETYO COFFEE SHOP
 Nama: ${_nameController.text.trim()}
 Alamat: ${_addressController.text.trim()}
 Pesan: ${_noteController.text.trim().isEmpty ? '-' : _noteController.text.trim()}
+Metode Pembayaran: $_paymentMethod
 ----------------
 Pesanan:
 $orderLines
 ----------------
 Total: Rp $totalPrice
 ----------------
-Transfer ke:
-$_bankInfo
+Pembayaran:
+$paymentInfo
 ''';
 
     final encodedMessage = Uri.encodeComponent(message);
@@ -76,7 +97,17 @@ $_bankInfo
     if (!mounted) return;
 
     if (opened) {
-      widget.onCheckoutSuccess();
+      final order = Order(
+        buyerName: _nameController.text.trim(),
+        address: _addressController.text.trim(),
+        note: _noteController.text.trim(),
+        paymentMethod: _paymentMethod,
+        items: orderItems,
+        total: totalPrice,
+        createdAt: DateTime.now(),
+      );
+
+      widget.onCheckoutSuccess(order);
       Navigator.popUntil(context, (route) => route.isFirst);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -142,6 +173,26 @@ $_bankInfo
                 ),
                 maxLines: 2,
               ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _paymentMethod,
+                decoration: const InputDecoration(
+                  labelText: 'Metode Pembayaran',
+                  prefixIcon: Icon(Icons.payments),
+                ),
+                items: _paymentMethods
+                    .map(
+                      (method) =>
+                          DropdownMenuItem(value: method, child: Text(method)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _paymentMethod = value;
+                  });
+                },
+              ),
               const SizedBox(height: 24),
               Card(
                 color: Colors.white,
@@ -161,7 +212,7 @@ $_bankInfo
                         ),
                       ),
                       const SizedBox(height: 12),
-                      ...groupedCart.values.map(
+                      ..._groupedCart.values.map(
                         (item) => Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
@@ -195,7 +246,7 @@ $_bankInfo
                         ],
                       ),
                       const SizedBox(height: 12),
-                      const Text(_bankInfo),
+                      _PaymentInfo(method: _paymentMethod),
                     ],
                   ),
                 ),
@@ -210,6 +261,48 @@ $_bankInfo
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PaymentInfo extends StatelessWidget {
+  final String method;
+
+  const _PaymentInfo({required this.method});
+
+  @override
+  Widget build(BuildContext context) {
+    if (method == 'QRIS') {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Metode Pembayaran: QRIS'),
+          const SizedBox(height: 10),
+          Center(
+            child: Image.asset(
+              'assets/images/qris.png',
+              width: 220,
+              height: 220,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (method == 'COD / Bayar di Tempat') {
+      return const Text(
+        'Metode Pembayaran: COD / Bayar di tempat saat pesanan diterima',
+      );
+    }
+
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Metode Pembayaran: Transfer BCA'),
+        SizedBox(height: 6),
+        Text('BCA - 1234567890 a.n Setyo Coffee Shop'),
+      ],
     );
   }
 }

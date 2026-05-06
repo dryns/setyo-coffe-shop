@@ -3,10 +3,16 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../services/json_service.dart';
 import '../widgets/product_card.dart';
-import 'cart_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final int cartCount;
+  final ValueChanged<Product> onAddToCart;
+
+  const HomePage({
+    super.key,
+    required this.cartCount,
+    required this.onAddToCart,
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -14,35 +20,12 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final JsonService _jsonService = JsonService();
-  final List<Product> _cart = [];
-
   void _addToCart(Product product) {
-    setState(() {
-      _cart.add(product);
-    });
+    widget.onAddToCart(product);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${product.name} ditambahkan ke keranjang')),
     );
-  }
-
-  void _clearCart() {
-    setState(() {
-      _cart.clear();
-    });
-  }
-
-  void _openCart() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => CartPage(
-          cart: _cart,
-          onClearCart: _clearCart,
-          onCheckoutSuccess: _clearCart,
-        ),
-      ),
-    ).then((_) => setState(() {}));
   }
 
   @override
@@ -52,36 +35,15 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Row(
           children: [
-            Icon(Icons.coffee),
+            Image(
+              image: AssetImage('assets/images/setyo_logo.png'),
+              width: 32,
+              height: 32,
+            ),
             SizedBox(width: 8),
             Text('Setyo Coffee Shop'),
           ],
         ),
-        actions: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              IconButton(
-                onPressed: _openCart,
-                icon: const Icon(Icons.shopping_cart),
-                tooltip: 'Cart',
-              ),
-              if (_cart.isNotEmpty)
-                Positioned(
-                  right: 6,
-                  top: 6,
-                  child: CircleAvatar(
-                    radius: 9,
-                    backgroundColor: Colors.red,
-                    child: Text(
-                      '${_cart.length}',
-                      style: const TextStyle(fontSize: 11, color: Colors.white),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
       ),
       body: FutureBuilder<List<Product>>(
         future: _jsonService.loadProducts(),
@@ -96,19 +58,85 @@ class _HomePageState extends State<HomePage> {
 
           final products = snapshot.data ?? [];
 
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            itemCount: products.length,
-            itemBuilder: (context, index) {
-              final product = products[index];
+          return Column(
+            children: [
+              const _PromoTicker(),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  itemCount: products.length,
+                  itemBuilder: (context, index) {
+                    final product = products[index];
 
-              return ProductCard(
-                product: product,
-                onAddToCart: () => _addToCart(product),
-              );
-            },
+                    return ProductCard(
+                      product: product,
+                      onAddToCart: () => _addToCart(product),
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _PromoTicker extends StatefulWidget {
+  const _PromoTicker();
+
+  @override
+  State<_PromoTicker> createState() => _PromoTickerState();
+}
+
+class _PromoTickerState extends State<_PromoTicker>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 12),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const promo =
+        'PROMO UTS: Beli 2 kopi gratis senyum barista | Diskon 10% untuk Transfer BCA | Setyo Coffee Shop';
+
+    return Container(
+      height: 38,
+      color: const Color(0xFF3E2723),
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return FractionalTranslation(
+              translation: Offset(1.2 - (_controller.value * 2.4), 0),
+              child: child,
+            );
+          },
+          child: const Center(
+            child: Text(
+              promo,
+              maxLines: 1,
+              style: TextStyle(
+                color: Color(0xFFFFF8E1),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

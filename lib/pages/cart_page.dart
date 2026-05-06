@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/order.dart';
 import '../models/product.dart';
 import '../widgets/cart_item_tile.dart';
 import 'checkout_page.dart';
@@ -7,7 +8,7 @@ import 'checkout_page.dart';
 class CartPage extends StatelessWidget {
   final List<Product> cart;
   final VoidCallback onClearCart;
-  final VoidCallback onCheckoutSuccess;
+  final ValueChanged<Order> onCheckoutSuccess;
 
   const CartPage({
     super.key,
@@ -92,7 +93,7 @@ class CartPage extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) => CheckoutPage(
-                                cart: cart,
+                                cart: List<Product>.from(cart),
                                 onCheckoutSuccess: onCheckoutSuccess,
                               ),
                             ),
@@ -105,7 +106,6 @@ class CartPage extends StatelessWidget {
                       OutlinedButton.icon(
                         onPressed: () {
                           onClearCart();
-                          Navigator.pop(context);
                         },
                         icon: const Icon(Icons.delete_outline),
                         label: const Text('Clear Cart'),
