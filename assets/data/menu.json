@@ -10,7 +10,7 @@
 "id": 2,
 "name": "Latte",
 "price": 28000,
-"image": "assets/images/latte.jpg",
+"image": "assets/images/latte.jpeg",
 "category": "Coffee"
 },
 {
@@ -93,7 +93,7 @@
 {
 "id": 14,
 "name": "Green Tea Latte",
-"price": 34000,
+"price": 38000,
 "image": "assets/images/green_tea_latte.jpeg",
 "category": "Non Coffee"
 },

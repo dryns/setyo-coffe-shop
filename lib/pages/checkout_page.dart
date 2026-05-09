@@ -92,7 +92,7 @@ $paymentInfo
 ''';
 
     final encodedMessage = Uri.encodeComponent(message);
-    final url = Uri.parse('https://wa.me/6285601224250?text=$encodedMessage');
+    final url = Uri.parse('https://wa.me/6282135774100?text=$encodedMessage');
 
     final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
 
