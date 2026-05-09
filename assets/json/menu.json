@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "name": "Cappuccino",
+    "price": 21000,
+    "image": "assets/images/latte.jpg",
+    "category": "Coffee"
+  },
+  {
+    "id": 2,
+    "name": "Latte",
+    "price": 24000,
+    "image": "assets/images/americano.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 3,
+    "name": "Americano",
+    "price": 27000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 4,
+    "name": "Kopi Gula Aren",
+    "price": 30000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 5,
+    "name": "Espresso",
+    "price": 33000,
+    "image": "assets/images/latte.jpg",
+    "category": "Coffee"
+  },
+  {
+    "id": 6,
+    "name": "Mocha",
+    "price": 36000,
+    "image": "assets/images/americano.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 7,
+    "name": "Caramel Macchiato",
+    "price": 39000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 8,
+    "name": "Vanilla Latte",
+    "price": 18000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 9,
+    "name": "Hazelnut Latte",
+    "price": 21000,
+    "image": "assets/images/latte.jpg",
+    "category": "Coffee"
+  },
+  {
+    "id": 10,
+    "name": "Flat White",
+    "price": 24000,
+    "image": "assets/images/americano.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 11,
+    "name": "Piccolo",
+    "price": 27000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 12,
+    "name": "Long Black",
+    "price": 30000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 13,
+    "name": "Affogato",
+    "price": 33000,
+    "image": "assets/images/latte.jpg",
+    "category": "Coffee"
+  },
+  {
+    "id": 14,
+    "name": "Cold Brew",
+    "price": 36000,
+    "image": "assets/images/americano.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 15,
+    "name": "Iced Coffee",
+    "price": 39000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 16,
+    "name": "Vietnam Drip",
+    "price": 18000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 17,
+    "name": "Kopi Susu Setyo",
+    "price": 21000,
+    "image": "assets/images/latte.jpg",
+    "category": "Coffee"
+  },
+  {
+    "id": 18,
+    "name": "Kopi Pandan",
+    "price": 24000,
+    "image": "assets/images/americano.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 19,
+    "name": "Kopi Karamel",
+    "price": 27000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 20,
+    "name": "Kopi Aren Cream",
+    "price": 30000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Coffee"
+  },
+  {
+    "id": 21,
+    "name": "Chocolate",
+    "price": 17000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 22,
+    "name": "Matcha Latte",
+    "price": 20000,
+    "image": "assets/images/matcha_latte.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 23,
+    "name": "Red Velvet",
+    "price": 23000,
+    "image": "assets/images/latte.jpg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 24,
+    "name": "Taro Latte",
+    "price": 26000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 25,
+    "name": "Lemon Tea",
+    "price": 29000,
+    "image": "assets/images/matcha_latte.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 26,
+    "name": "Lychee Tea",
+    "price": 32000,
+    "image": "assets/images/latte.jpg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 27,
+    "name": "Milk Tea",
+    "price": 35000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 28,
+    "name": "Strawberry Milk",
+    "price": 17000,
+    "image": "assets/images/matcha_latte.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 29,
+    "name": "Mango Smoothie",
+    "price": 20000,
+    "image": "assets/images/latte.jpg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 30,
+    "name": "Avocado Smoothie",
+    "price": 23000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 31,
+    "name": "Cookies Cream",
+    "price": 26000,
+    "image": "assets/images/matcha_latte.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 32,
+    "name": "Mineral Water",
+    "price": 29000,
+    "image": "assets/images/latte.jpg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 33,
+    "name": "Orange Yakult",
+    "price": 32000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 34,
+    "name": "Thai Tea",
+    "price": 35000,
+    "image": "assets/images/matcha_latte.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 35,
+    "name": "Green Tea",
+    "price": 17000,
+    "image": "assets/images/latte.jpg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 36,
+    "name": "Chocolate Mint",
+    "price": 20000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 37,
+    "name": "Honey Lemon",
+    "price": 23000,
+    "image": "assets/images/matcha_latte.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 38,
+    "name": "Blue Ocean",
+    "price": 26000,
+    "image": "assets/images/latte.jpg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 39,
+    "name": "Rose Milk",
+    "price": 29000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 40,
+    "name": "Banana Smoothie",
+    "price": 32000,
+    "image": "assets/images/matcha_latte.jpeg",
+    "category": "Non Coffee"
+  },
+  {
+    "id": 41,
+    "name": "Coffee Dessert",
+    "price": 30000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 42,
+    "name": "Chocolate Cake",
+    "price": 15000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 43,
+    "name": "Cheese Cake",
+    "price": 18000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 44,
+    "name": "Brownies",
+    "price": 21000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 45,
+    "name": "Croissant",
+    "price": 24000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 46,
+    "name": "Cinnamon Roll",
+    "price": 27000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 47,
+    "name": "Tiramisu",
+    "price": 30000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 48,
+    "name": "Donut Glaze",
+    "price": 15000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 49,
+    "name": "Waffle",
+    "price": 18000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 50,
+    "name": "Pancake",
+    "price": 21000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 51,
+    "name": "Banana Cake",
+    "price": 24000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 52,
+    "name": "Cookies",
+    "price": 27000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 53,
+    "name": "Pudding Coffee",
+    "price": 30000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 54,
+    "name": "Churros",
+    "price": 15000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 55,
+    "name": "Apple Pie",
+    "price": 18000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 56,
+    "name": "Muffin",
+    "price": 21000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 57,
+    "name": "Macaron",
+    "price": 24000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 58,
+    "name": "Ice Cream Vanilla",
+    "price": 27000,
+    "image": "assets/images/cappuccino.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 59,
+    "name": "Toast Kaya",
+    "price": 30000,
+    "image": "assets/images/kopi_gula_aren.jpeg",
+    "category": "Dessert"
+  },
+  {
+    "id": 60,
+    "name": "Cream Puff",
+    "price": 15000,
+    "image": "assets/images/chocolate.jpeg",
+    "category": "Dessert"
+  }
+]

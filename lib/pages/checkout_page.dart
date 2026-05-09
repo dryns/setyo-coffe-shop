@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/order.dart';
 import '../models/product.dart';
+import '../widgets/coffee_background.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<Product> cart;
@@ -63,7 +64,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         .toList();
 
     final orderLines = orderItems
-        .map((item) => '• ${item.product.name} (${item.quantity})')
+        .map((item) => '• ${item.product.name} (${item.quantity}x)')
         .join('\n');
 
     final paymentInfo = switch (_paymentMethod) {
@@ -73,19 +74,20 @@ class _CheckoutPageState extends State<CheckoutPage> {
     };
 
     final message =
-        '''
-PESANAN BARU - SETYO COFFEE SHOP
-Nama: ${_nameController.text.trim()}
-Alamat: ${_addressController.text.trim()}
-Pesan: ${_noteController.text.trim().isEmpty ? '-' : _noteController.text.trim()}
-Metode Pembayaran: $_paymentMethod
-----------------
-Pesanan:
+        '''*PESANAN BARU - SETYO COFFEE SHOP*
+
+*Nama:* ${_nameController.text.trim()}
+*Alamat:* ${_addressController.text.trim()}
+
+*Pesanan:*
 $orderLines
-----------------
-Total: Rp $totalPrice
-----------------
-Pembayaran:
+
+*Catatan:*
+${_noteController.text.trim().isEmpty ? '-' : _noteController.text.trim()}
+
+*Total:* Rp $totalPrice
+
+*Metode Pembayaran:* $_paymentMethod
 $paymentInfo
 ''';
 
@@ -129,135 +131,141 @@ $paymentInfo
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
       appBar: AppBar(title: const Text('Checkout')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Pembeli',
-                  prefixIcon: Icon(Icons.person),
+      body: CoffeeBackground(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Nama Pembeli',
+                    prefixIcon: Icon(Icons.person),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Nama pembeli wajib diisi';
+                    }
+                    return null;
+                  },
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Nama pembeli wajib diisi';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _addressController,
-                decoration: const InputDecoration(
-                  labelText: 'Alamat',
-                  prefixIcon: Icon(Icons.home),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _addressController,
+                  decoration: const InputDecoration(
+                    labelText: 'Alamat',
+                    prefixIcon: Icon(Icons.home),
+                  ),
+                  maxLines: 2,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Alamat wajib diisi';
+                    }
+                    return null;
+                  },
                 ),
-                maxLines: 2,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Alamat wajib diisi';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _noteController,
-                decoration: const InputDecoration(
-                  labelText: 'Pesan / Catatan',
-                  prefixIcon: Icon(Icons.notes),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _noteController,
+                  decoration: const InputDecoration(
+                    labelText: 'Pesan / Catatan',
+                    prefixIcon: Icon(Icons.notes),
+                  ),
+                  maxLines: 2,
                 ),
-                maxLines: 2,
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: _paymentMethod,
-                decoration: const InputDecoration(
-                  labelText: 'Metode Pembayaran',
-                  prefixIcon: Icon(Icons.payments),
-                ),
-                items: _paymentMethods
-                    .map(
-                      (method) =>
-                          DropdownMenuItem(value: method, child: Text(method)),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value == null) return;
-                  setState(() {
-                    _paymentMethod = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 24),
-              Card(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Ringkasan Pesanan',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _paymentMethod,
+                  decoration: const InputDecoration(
+                    labelText: 'Metode Pembayaran',
+                    prefixIcon: Icon(Icons.payments),
+                  ),
+                  items: _paymentMethods
+                      .map(
+                        (method) => DropdownMenuItem(
+                          value: method,
+                          child: Text(method),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      ..._groupedCart.values.map(
-                        (item) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${item.product.name} (${item.quantity})',
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() {
+                      _paymentMethod = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 24),
+                Card(
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Ringkasan Pesanan',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ..._groupedCart.values.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${item.product.name} (${item.quantity})',
+                                  ),
                                 ),
-                              ),
-                              Text('Rp ${item.product.price * item.quantity}'),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const Divider(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Total',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            'Rp $totalPrice',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF4E342E),
+                                Text(
+                                  'Rp ${item.product.price * item.quantity}',
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _PaymentInfo(method: _paymentMethod),
-                    ],
+                        ),
+                        const Divider(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Total',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              'Rp $totalPrice',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF4E342E),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        _PaymentInfo(method: _paymentMethod),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: _checkout,
-                icon: const Icon(Icons.chat),
-                label: const Text('Checkout via WhatsApp'),
-              ),
-            ],
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: _checkout,
+                  icon: const Icon(Icons.chat),
+                  label: const Text('Checkout via WhatsApp'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

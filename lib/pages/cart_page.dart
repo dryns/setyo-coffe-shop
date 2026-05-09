@@ -2,17 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../models/order.dart';
 import '../models/product.dart';
+import '../widgets/coffee_background.dart';
 import '../widgets/cart_item_tile.dart';
 import 'checkout_page.dart';
 
 class CartPage extends StatelessWidget {
   final List<Product> cart;
+  final bool isLoggedIn;
+  final VoidCallback onRequireLogin;
+  final ValueChanged<Product> onDecreaseItem;
+  final ValueChanged<Product> onRemoveItem;
   final VoidCallback onClearCart;
   final ValueChanged<Order> onCheckoutSuccess;
 
   const CartPage({
     super.key,
     required this.cart,
+    required this.isLoggedIn,
+    required this.onRequireLogin,
+    required this.onDecreaseItem,
+    required this.onRemoveItem,
     required this.onClearCart,
     required this.onCheckoutSuccess,
   });
@@ -42,79 +51,88 @@ class CartPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
       appBar: AppBar(title: const Text('Keranjang')),
-      body: cart.isEmpty
-          ? const Center(child: Text('Keranjang masih kosong'))
-          : Column(
-              children: [
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.only(top: 12),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
+      body: CoffeeBackground(
+        child: cart.isEmpty
+            ? const Center(child: Text('Keranjang masih kosong'))
+            : Column(
+                children: [
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.only(top: 12),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final item = items[index];
 
-                      return CartItemTile(
-                        product: item.product,
-                        quantity: item.quantity,
-                      );
-                    },
+                        return CartItemTile(
+                          product: item.product,
+                          quantity: item.quantity,
+                          onDecrease: () => onDecreaseItem(item.product),
+                          onRemove: () => onRemoveItem(item.product),
+                        );
+                      },
+                    ),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  color: Colors.white,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Total',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            'Rp $totalPrice',
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF4E342E),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => CheckoutPage(
-                                cart: List<Product>.from(cart),
-                                onCheckoutSuccess: onCheckoutSuccess,
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    color: Colors.white,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Total',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.receipt_long),
-                        label: const Text('Checkout'),
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          onClearCart();
-                        },
-                        icon: const Icon(Icons.delete_outline),
-                        label: const Text('Clear Cart'),
-                      ),
-                    ],
+                            Text(
+                              'Rp $totalPrice',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF4E342E),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            if (!isLoggedIn) {
+                              onRequireLogin();
+                              return;
+                            }
+
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CheckoutPage(
+                                  cart: List<Product>.from(cart),
+                                  onCheckoutSuccess: onCheckoutSuccess,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.receipt_long),
+                          label: const Text('Checkout'),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            onClearCart();
+                          },
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Clear Cart'),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }
