@@ -9,9 +9,10 @@ import 'checkout_page.dart';
 class CartPage extends StatelessWidget {
   final List<Product> cart;
   final bool isLoggedIn;
+  final String? currentUsername;
   final VoidCallback onRequireLogin;
   final ValueChanged<Product> onDecreaseItem;
-  final ValueChanged<Product> onRemoveItem;
+  final ValueChanged<Product> onIncreaseItem;
   final VoidCallback onClearCart;
   final ValueChanged<Order> onCheckoutSuccess;
 
@@ -19,9 +20,10 @@ class CartPage extends StatelessWidget {
     super.key,
     required this.cart,
     required this.isLoggedIn,
+    required this.currentUsername,
     required this.onRequireLogin,
     required this.onDecreaseItem,
-    required this.onRemoveItem,
+    required this.onIncreaseItem,
     required this.onClearCart,
     required this.onCheckoutSuccess,
   });
@@ -67,7 +69,7 @@ class CartPage extends StatelessWidget {
                           product: item.product,
                           quantity: item.quantity,
                           onDecrease: () => onDecreaseItem(item.product),
-                          onRemove: () => onRemoveItem(item.product),
+                          onIncrease: () => onIncreaseItem(item.product),
                         );
                       },
                     ),
@@ -111,6 +113,7 @@ class CartPage extends StatelessWidget {
                               MaterialPageRoute(
                                 builder: (context) => CheckoutPage(
                                   cart: List<Product>.from(cart),
+                                  buyerName: currentUsername ?? '',
                                   onCheckoutSuccess: onCheckoutSuccess,
                                 ),
                               ),

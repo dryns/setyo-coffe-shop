@@ -5,12 +5,14 @@ import 'package:image_picker/image_picker.dart';
 
 import '../models/account.dart';
 import '../models/order.dart';
+import '../models/product.dart';
 import '../widgets/coffee_background.dart';
 
 class AccountPage extends StatefulWidget {
   final List<Account> accounts;
   final Account? currentUser;
   final List<Order> orders;
+  final List<Product> favoriteProducts;
   final ValueChanged<Account> onRegister;
   final ValueChanged<Account> onLogin;
   final ValueChanged<Account> onUpdateProfile;
@@ -21,6 +23,7 @@ class AccountPage extends StatefulWidget {
     required this.accounts,
     required this.currentUser,
     required this.orders,
+    required this.favoriteProducts,
     required this.onRegister,
     required this.onLogin,
     required this.onUpdateProfile,
@@ -76,12 +79,6 @@ class _AccountPageState extends State<AccountPage> {
     _showMessage('Akun berhasil dibuat');
   }
 
-  void _quickLogin(Account account) {
-    widget.onLogin(account);
-    _clearFields();
-    _showMessage('Berhasil login sebagai ${account.username}');
-  }
-
   Future<void> _pickEmailAccount() async {
     if (_isRegisterMode || widget.accounts.isEmpty) return;
 
@@ -127,14 +124,12 @@ class _AccountPageState extends State<AccountPage> {
       body: CoffeeBackground(
         child: currentUser == null
             ? _BeforeLoginView(
-                accounts: widget.accounts,
                 isRegisterMode: _isRegisterMode,
                 usernameController: _usernameController,
                 emailController: _emailController,
                 passwordController: _passwordController,
                 onLogin: _login,
                 onRegister: _register,
-                onQuickLogin: _quickLogin,
                 onPickEmail: _pickEmailAccount,
                 onToggleMode: () {
                   setState(() {
@@ -146,6 +141,7 @@ class _AccountPageState extends State<AccountPage> {
             : _AfterLoginView(
                 account: currentUser,
                 orders: widget.orders,
+                favoriteProducts: widget.favoriteProducts,
                 onLogout: widget.onLogout,
                 onUpdateProfile: widget.onUpdateProfile,
               ),
@@ -155,26 +151,22 @@ class _AccountPageState extends State<AccountPage> {
 }
 
 class _BeforeLoginView extends StatelessWidget {
-  final List<Account> accounts;
   final bool isRegisterMode;
   final TextEditingController usernameController;
   final TextEditingController emailController;
   final TextEditingController passwordController;
   final VoidCallback onLogin;
   final VoidCallback onRegister;
-  final ValueChanged<Account> onQuickLogin;
   final VoidCallback onPickEmail;
   final VoidCallback onToggleMode;
 
   const _BeforeLoginView({
-    required this.accounts,
     required this.isRegisterMode,
     required this.usernameController,
     required this.emailController,
     required this.passwordController,
     required this.onLogin,
     required this.onRegister,
-    required this.onQuickLogin,
     required this.onPickEmail,
     required this.onToggleMode,
   });
@@ -220,22 +212,6 @@ class _BeforeLoginView extends StatelessWidget {
             onToggleMode: onToggleMode,
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Daftar Akun',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF2F1B12),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...accounts.map(
-            (account) => _AccountListTile(
-              account: account,
-              onTap: () => onQuickLogin(account),
-            ),
-          ),
-          const SizedBox(height: 20),
           const _ApplicationInfo(),
         ],
       ),
@@ -322,12 +298,14 @@ class _AuthCard extends StatelessWidget {
 class _AfterLoginView extends StatelessWidget {
   final Account account;
   final List<Order> orders;
+  final List<Product> favoriteProducts;
   final ValueChanged<Account> onUpdateProfile;
   final VoidCallback onLogout;
 
   const _AfterLoginView({
     required this.account,
     required this.orders,
+    required this.favoriteProducts,
     required this.onUpdateProfile,
     required this.onLogout,
   });
@@ -443,13 +421,29 @@ class _AfterLoginView extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => const _InfoSheet(
+      builder: (context) => _InfoSheet(
         title: 'Favorite Menu',
-        children: [
-          Text('Cappuccino'),
-          Text('Kopi Gula Aren'),
-          Text('Chocolate Cake'),
-        ],
+        children: favoriteProducts.isEmpty
+            ? [const Text('Belum ada menu favorit')]
+            : favoriteProducts
+                  .map(
+                    (product) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          product.image,
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      title: Text(product.name),
+                      subtitle: Text(product.category),
+                      trailing: Text('Rp ${product.price}'),
+                    ),
+                  )
+                  .toList(),
       ),
     );
   }

@@ -7,11 +7,13 @@ import '../widgets/coffee_background.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<Product> cart;
+  final String buyerName;
   final ValueChanged<Order> onCheckoutSuccess;
 
   const CheckoutPage({
     super.key,
     required this.cart,
+    required this.buyerName,
     required this.onCheckoutSuccess,
   });
 
@@ -33,6 +35,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
     'QRIS',
     'COD / Bayar di Tempat',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController.text = widget.buyerName;
+  }
 
   int get totalPrice {
     return widget.cart.fold(0, (total, product) => total + product.price);

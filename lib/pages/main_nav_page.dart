@@ -20,6 +20,7 @@ class _MainNavPageState extends State<MainNavPage> {
   final AccountService _accountService = AccountService();
   final List<Product> _cart = [];
   final List<Order> _orders = [];
+  final List<Product> _favoriteProducts = [];
   List<Account> _accounts = [];
   Account? _currentUser;
   int _selectedIndex = 0;
@@ -48,18 +49,33 @@ class _MainNavPageState extends State<MainNavPage> {
     });
   }
 
+  void _toggleFavorite(Product product) {
+    if (_currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Silakan login terlebih dahulu')),
+      );
+      setState(() {
+        _selectedIndex = 3;
+      });
+      return;
+    }
+
+    setState(() {
+      final exists = _favoriteProducts.any((item) => item.id == product.id);
+      if (exists) {
+        _favoriteProducts.removeWhere((item) => item.id == product.id);
+      } else {
+        _favoriteProducts.add(product);
+      }
+    });
+  }
+
   void _decreaseCart(Product product) {
     final index = _cart.indexWhere((item) => item.id == product.id);
     if (index == -1) return;
 
     setState(() {
       _cart.removeAt(index);
-    });
-  }
-
-  void _removeFromCart(Product product) {
-    setState(() {
-      _cart.removeWhere((item) => item.id == product.id);
     });
   }
 
@@ -127,13 +143,18 @@ class _MainNavPageState extends State<MainNavPage> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(onAddToCart: _addToCart),
+      HomePage(
+        onAddToCart: _addToCart,
+        onToggleFavorite: _toggleFavorite,
+        favoriteProductIds: _favoriteProducts.map((item) => item.id).toList(),
+      ),
       CartPage(
         cart: _cart,
         isLoggedIn: _currentUser != null,
+        currentUsername: _currentUser?.username,
         onRequireLogin: _openAccountLogin,
         onDecreaseItem: _decreaseCart,
-        onRemoveItem: _removeFromCart,
+        onIncreaseItem: _addToCart,
         onClearCart: _clearCart,
         onCheckoutSuccess: _saveOrder,
       ),
@@ -146,6 +167,7 @@ class _MainNavPageState extends State<MainNavPage> {
         onLogout: _logoutAccount,
         onUpdateProfile: _updateAccount,
         orders: _orders,
+        favoriteProducts: _favoriteProducts,
       ),
     ];
 
